@@ -105,16 +105,64 @@ CUSTOM_COVER_STYLE = (
     "competing melodies. The original vocal always takes priority."
 )
 
-def resolve_cover_style(music_style: str) -> str:
+VOICE_TYPES = {
+    "child": (
+        "Natural young boy singing voice, "
+        "clear, sweet and expressive."
+    ),
+    "male": (
+        "Natural adult male singing voice, "
+        "warm, rich and expressive."
+    ),
+}
+
+REPLACEMENT_NEGATIVE_TAGS = (
+    "changed lyrics, missing words, skipped repeats, "
+    "skipped verses, changed melody, changed pronunciation, "
+    "premature ending, choir, backing vocals, extra singers, "
+    "distortion, metallic artifacts"
+)
+
+def resolve_cover_style(
+    music_style: str,
+    voice_type: str = "original"
+) -> str:
+
     if music_style not in MUSIC_STYLES:
         raise ValueError("Unsupported music style")
 
     selected = MUSIC_STYLES[music_style]
 
+    if voice_type != "original":
+
+        if voice_type not in VOICE_TYPES:
+            raise ValueError("Unsupported voice type")
+
+        return (
+            VOICE_TYPES[voice_type]
+            + " Replace the original singer with this "
+            "single lead vocalist. "
+            "Preserve the original melody, lyrics, "
+            "Hebrew/Yiddish pronunciation, rhythm, "
+            "phrasing, repeats and full ending. "
+            "No extra voices. "
+            "Professional accompaniment. "
+            "Instrumental outro only after "
+            "the final vocal note."
+            + (
+                " Musical arrangement: " + selected
+                if selected else ""
+            )
+        )
+
     if not selected:
         return DEFAULT_COVER_STYLE
 
-    return CUSTOM_COVER_STYLE + " Musical arrangement: " + selected
+    return (
+        CUSTOM_COVER_STYLE
+        + " Musical arrangement: "
+        + selected
+    )
 
 def _callback_url():
     return (
