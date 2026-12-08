@@ -1,3 +1,4 @@
+from typing import Literal
 from services.suno_service import (
     add_instrumental,
     upload_cover as generate_instrumental_playback,
@@ -33,6 +34,7 @@ from services.suno_cover_service import (
     DEFAULT_COVER_STYLE,
     DEFAULT_COVER_NEGATIVE_TAGS,
     resolve_cover_style,
+    REPLACEMENT_NEGATIVE_TAGS,
 )
 
 # from services.voice_service import router as voice_router
@@ -177,7 +179,8 @@ class AutoSongRequest(BaseModel):
         max_length=3000,
         description="Optional user-provided lyrics",
     )
-    music_style: str = "default"
+    music_style: str = "default",
+    voice_type: Literal["original", "child", "male"] = "original"
 
 
 # =====================================
@@ -544,7 +547,8 @@ async def create_song_auto(request: AutoSongRequest):
             lyrics = analysis["lyrics"]
 
         selected_style = resolve_cover_style(
-            request.music_style
+            request.music_style,
+            request.voice_type
         )          
 
         style_weight = (
@@ -555,9 +559,14 @@ async def create_song_auto(request: AutoSongRequest):
             upload_url=request.upload_url,
             title=title,
             style=selected_style,
-            negative_tags=DEFAULT_COVER_NEGATIVE_TAGS,
+            negative_tags=(
+            DEFAULT_COVER_NEGATIVE_TAGS
+                if request.voice_type == "original"
+                else REPLACEMENT_NEGATIVE_TAGS
+            ),
             lyrics=lyrics,
             style_weight=style_weight,
+            voice_type=request.voice_type,
         )
 
         return {
