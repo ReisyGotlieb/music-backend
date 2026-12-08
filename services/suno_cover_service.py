@@ -204,9 +204,18 @@ async def generate_upload_cover(
     persona_id: str | None = None,
     persona_model: str = "voice_persona",
     style_weight: float = 0.0,
+    voice_type: str = "original",
 ):
     if not SUNO_API_KEY:
-        raise RuntimeError("SUNO_API_KEY is not configured")
+        raise RuntimeError(
+            "SUNO_API_KEY is not configured"
+        )
+
+    if (
+        voice_type != "original"
+        and voice_type not in VOICE_TYPES
+    ):
+        raise ValueError("Unsupported voice type")
 
     _validate(title, style, negative_tags, lyrics)
 
@@ -225,8 +234,12 @@ async def generate_upload_cover(
         "instrumental": False,
         "callBackUrl": _callback_url(),
         "model": "V6",
-        "audioWeight": 1.0,
-        "styleWeight": 0.0,
+        "audioWeight": (
+            1.0 if voice_type == "original" else 0.65
+        ),
+        "styleWeight": (
+            0.0 if voice_type == "original" else 0.8
+        ),
         "weirdnessConstraint": 0.0,
         "variety": 0,
     }
